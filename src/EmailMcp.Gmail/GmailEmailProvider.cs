@@ -306,6 +306,35 @@ public sealed class GmailEmailProvider : IEmailProvider
         return created.Id;
     }
 
+    public async Task<byte[]> GetAttachmentAsync(
+        string messageId,
+        string attachmentId,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(messageId);
+        ArgumentException.ThrowIfNullOrWhiteSpace(attachmentId);
+
+        var service = await GetServiceAsync(cancellationToken);
+        var body = await service.Users.Messages.Attachments
+            .Get("me", messageId, attachmentId)
+            .ExecuteAsync(cancellationToken);
+
+        var bytes = Base64UrlDecode(body.Data ?? string.Empty);
+        _logger.LogDebug("Downloaded attachment of {Size} bytes from {MessageId}", bytes.Length, messageId);
+        return bytes;
+    }
+
+    internal static byte[] Base64UrlDecode(string data)
+    {
+        var base64 = data.Replace('-', '+').Replace('_', '/');
+        switch (base64.Length % 4)
+        {
+            case 2: base64 += "=="; break;
+            case 3: base64 += "="; break;
+        }
+        return Convert.FromBase64String(base64);
+    }
+
     private static string Base64UrlEncode(string mime)
     {
         var bytes = Encoding.UTF8.GetBytes(mime);

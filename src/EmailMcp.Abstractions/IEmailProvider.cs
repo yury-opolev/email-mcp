@@ -67,4 +67,15 @@ public interface IEmailProvider
     Task<string> CreateDraftAsync(
         SendEmailRequest request,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Downloads the raw bytes of one attachment on a received message.
+    /// <paramref name="attachmentId"/> is the <see cref="EmailAttachment.AttachmentId"/> read from
+    /// the message in the same session: Gmail attachment ids are not stable across reads, so
+    /// fetch the message first and use the id it returns, rather than storing one.
+    /// </summary>
+    Task<byte[]> GetAttachmentAsync(
+        string messageId,
+        string attachmentId,
+        CancellationToken cancellationToken = default);
 }
