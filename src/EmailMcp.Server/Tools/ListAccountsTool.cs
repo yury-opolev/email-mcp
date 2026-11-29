@@ -9,7 +9,8 @@ public static class ListAccountsTool
 {
     [McpServerTool(Name = "list_accounts"), Description(
         "Lists the configured email accounts: alias, the real address behind it once known, " +
-        "which is the default, and whether it is signed in. Never returns secrets. " +
+        "which is the default, and whether it is signed in. Also shows the Google OAuth Client ID " +
+        "shared by every account, which is not a secret. Never returns secrets. " +
         "The address is filled in after the first successful authentication, so an alias bound " +
         "to the wrong Google account is visible here.")]
     public static async Task<string> ListAccounts(
@@ -19,12 +20,14 @@ public static class ListAccountsTool
         try
         {
             var configured = await accounts.ListAccountsAsync(cancellationToken);
+            var clientId = await accounts.GetSharedClientIdAsync(cancellationToken);
 
             if (configured.Count == 0)
             {
                 return ToolResponse.Json(new
                 {
                     Accounts = Array.Empty<object>(),
+                    ClientId = clientId,
                     Message = "No accounts are configured. Use 'setup_gmail' to get started.",
                 });
             }
@@ -56,6 +59,7 @@ public static class ListAccountsTool
             {
                 Accounts = rows,
                 Default = defaultAlias,
+                ClientId = clientId,
                 Note = defaultAlias is null
                     ? "Several accounts are configured and none is marked default. "
                       + "Pass 'account' explicitly, or run 'set_default_account'."

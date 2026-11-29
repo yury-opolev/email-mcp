@@ -287,4 +287,46 @@ public class GmailAccountRegistryTests
 
         studio.Should().NotBeSameAs(personal);
     }
+
+    [Fact]
+    public async Task GetSharedClientId_AfterSetup_ReturnsTheClientIdAndNotTheSecret()
+    {
+        var subject = NewSubject();
+        await subject.SetSharedCredentialsAsync(ClientId, Secret);
+
+        var clientId = await subject.GetSharedClientIdAsync();
+
+        clientId.Should().Be(ClientId);
+        clientId.Should().NotContain(Secret);
+    }
+
+    [Fact]
+    public async Task GetSharedClientId_WithNothingConfigured_ReturnsNull()
+    {
+        (await NewSubject().GetSharedClientIdAsync()).Should().BeNull();
+    }
+
+    [Fact]
+    public async Task GetSharedClientId_WithOnlyACredentialsFile_ReadsItFromTheFile()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"email-mcp-tests-{Guid.NewGuid():N}.json");
+        await File.WriteAllTextAsync(
+            path,
+            "{\"installed\":{\"client_id\":\"" + ClientId + "\",\"client_secret\":\"" + Secret + "\"}}");
+        try
+        {
+            var subject = new GmailAccountRegistry(
+                _store,
+                new AccountIndexStore(_store, NullLogger<AccountIndexStore>.Instance),
+                new GmailOptions { CredentialsPath = path },
+                NullLoggerFactory.Instance,
+                NullLogger<GmailAccountRegistry>.Instance);
+
+            (await subject.GetSharedClientIdAsync()).Should().Be(ClientId);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
 }

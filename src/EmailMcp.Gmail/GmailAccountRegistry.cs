@@ -147,17 +147,35 @@ public sealed class GmailAccountRegistry : IAccountRegistry
         return new CredentialUpdateResult(changed, authenticated);
     }
 
+    public async Task<string?> GetSharedClientIdAsync(CancellationToken cancellationToken = default)
+    {
+        var stored = await this.TryReadStoredClientIdAsync(cancellationToken).ConfigureAwait(false);
+        if (stored is not null)
+        {
+            return stored;
+        }
+
+        var path = GmailCredentialsPath.Resolve(this.options);
+        if (!File.Exists(path))
+        {
+            return null;
+        }
+
+        var json = await File.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+        return this.TryReadClientId(json);
+    }
+
     private async Task<string?> TryReadStoredClientIdAsync(CancellationToken cancellationToken)
     {
         var json = await this.tokenStore
             .LoadTokenAsync(AccountKeys.SharedClientCredentials, cancellationToken)
             .ConfigureAwait(false);
 
-        if (json is null)
-        {
-            return null;
-        }
+        return json is null ? null : this.TryReadClientId(json);
+    }
 
+    private string? TryReadClientId(string json)
+    {
         try
         {
             using var document = JsonDocument.Parse(json);
@@ -169,7 +187,7 @@ public sealed class GmailAccountRegistry : IAccountRegistry
         }
         catch (JsonException ex)
         {
-            this.logger.LogWarning(ex, "Stored client credentials are not readable JSON");
+            this.logger.LogWarning(ex, "Client credentials are not readable JSON");
         }
 
         return null;

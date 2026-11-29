@@ -36,7 +36,7 @@ Omit it to use the default. See [Multiple accounts](#multiple-accounts).
 | Tool | Description |
 |------|-------------|
 | `add_account` | Adds an account under a short alias. Takes no credentials - every account uses the shared Client ID and Secret set by `setup_gmail`. Does not sign in; run `auth_status` for that alias afterwards |
-| `list_accounts` | Lists configured accounts: alias, real address once known, which is default, and whether signed in. Never returns secrets |
+| `list_accounts` | Lists configured accounts: alias, real address once known, which is default, and whether signed in. Also shows the shared OAuth Client ID (not a secret; needed to set up the same client on another machine). Never returns the Client Secret |
 | `set_default_account` | Chooses the account used when no `account` argument is given |
 | `rename_account` | Renames an account, moving its stored sign-in with it |
 | `remove_account` | Removes an account and its stored sign-in. Revokes the Google grant by default; pass `revokeRemote=false` to keep it |

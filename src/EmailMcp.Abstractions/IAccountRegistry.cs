@@ -65,6 +65,12 @@ public interface IAccountRegistry
     Task<bool> AreSharedCredentialsConfiguredAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns the shared OAuth Client ID, or null when none is configured. The Client ID is not
+    /// a secret (it is part of every sign-in address); the Client Secret is never returned.
+    /// </summary>
+    Task<string?> GetSharedClientIdAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Replaces the client credentials shared by every account. Stored OAuth tokens are left
     /// alone; the result says which accounts a changed Client ID has invalidated.
     /// </summary>
