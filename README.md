@@ -183,6 +183,11 @@ dotnet build
 dotnet test
 ```
 
+## Moving to another Windows machine
+
+`scripts/transfer-credentials.ps1` moves the stored Client ID and Secret in a passphrase-protected file. Follow
+[Moving to Another Windows Machine](docs/SETUP.md#moving-to-another-windows-machine).
+
 ## Upgrading a local install
 
 When the server is registered with an MCP client that launches it from `publish/`, a plain

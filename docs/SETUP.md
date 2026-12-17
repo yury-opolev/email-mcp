@@ -155,6 +155,44 @@ Add to your VS Code settings (`.vscode/settings.json` or user settings):
 
 ---
 
+## Moving to Another Windows Machine
+
+Use this to reuse the Client ID and Secret already stored on one machine. Copying `~/.email-mcp` does not
+work: its keys open only for the Windows account that made them. `scripts/transfer-credentials.ps1` moves the
+pair in a passphrase-protected file instead. Both machines need PowerShell 7.6+ and the .NET 10 SDK, and the
+server built with `pwsh scripts/install-local.ps1` (the script uses its libraries).
+
+> **For AI agents:** the user runs the `-Export` and `-Import` commands in their own terminal, because the script
+> prompts for a passphrase. Do not ask for the passphrase or the Client Secret in the chat, where they would be
+> saved in the history. Everything else below can be done by the agent.
+
+1. **On the old machine**, the user exports and chooses a new passphrase of at least 12 characters:
+   ```powershell
+   pwsh scripts/transfer-credentials.ps1 -Export -Path <folder>\email-mcp.transfer
+   ```
+2. Copy the file to the new machine. Send the passphrase another way.
+3. **On the new machine**, clone this repository and build the server:
+   ```powershell
+   pwsh scripts/install-local.ps1
+   ```
+4. The user imports the file with the same passphrase. It ends with `Credentials stored.`
+   ```powershell
+   pwsh scripts/transfer-credentials.ps1 -Import -Path <folder>\email-mcp.transfer
+   ```
+5. Register the server, for example in Claude Code, then restart the client:
+   ```powershell
+   claude mcp add --scope user email-mcp "$PWD\publish\EmailMcp.Server.exe"
+   ```
+6. For each Gmail account, call `add_account` with an alias (such as `default`), then `auth_status` with that
+   account. The user signs in to Google in the browser. Sign-ins are not transferred. Do not run `setup_gmail`:
+   the Client ID and Secret are already stored.
+7. Check with `list_accounts`, then delete the transfer file from both machines.
+
+If the passphrase is lost, export again with `-Force`. For all options, run
+`Get-Help ./scripts/transfer-credentials.ps1 -Full`.
+
+---
+
 ## Available Tools
 
 Once configured, the following tools are available to your AI assistant:
